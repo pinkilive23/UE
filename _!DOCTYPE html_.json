@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberSafe Europa</title>
+
+<style>
+
+body{
+        font-family: Arial, sans-serif;
+            background: linear-gradient(135deg,#0f172a,#1e3a8a,#7c3aed,#06b6d4);
+                background-size: 400% 400%;
+                    animation: fondo 10s ease infinite;
+                        color:white;
+                            text-align:center;
+                                padding:30px;
+}
+
+@keyframes fondo{
+        0%{background-position:0% 50%;}
+            50%{background-position:100% 50%;}
+                100%{background-position:0% 50%;}
+}
+
+.container{
+        max-width:700px;
+            margin:auto;
+                background:rgba(255,255,255,0.12);
+                    padding:30px;
+                        border-radius:25px;
+                            box-shadow:0 0 20px rgba(0,255,255,0.4);
+}
+
+h1{
+        font-size:40px;
+}
+
+.cyber-image{
+        width:220px;
+            border-radius:20px;
+                margin:20px 0;
+}
+
+#lives{
+        font-size:35px;
+}
+
+#character{
+        font-size:50px;
+            margin:20px 0;
+}
+
+#level{
+        font-size:24px;
+            margin-bottom:20px;
+}
+
+.timer{
+        width:100%;
+            height:20px;
+                background:rgba(255,255,255,0.2);
+                    border-radius:20px;
+                        overflow:hidden;
+                            margin-bottom:20px;
+}
+
+#timerBar{
+        height:100%;
+            width:100%;
+                background:lime;
+}
+
+button{
+        width:100%;
+            padding:15px;
+                margin:10px 0;
+                    border:none;
+                        border-radius:12px;
+                            font-size:16px;
+                                cursor:pointer;
+                                    background:#00bfff;
+                                        color:white;
+                                            font-weight:bold;
+}
+
+button:hover{
+        background:#ff00cc;
+}
+
+#message{
+        font-size:22px;
+            margin-top:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🛡️ CyberSafe Europa</h1>
+
+<img class="cyber-image"
+src="https://images.unsplash.com/photo-1510511459019-5dda7724fd87?q=80&w=800&auto=format&fit=crop">
+
+<div id="lives">❤️❤️❤️</div>
+
+<div id="character">🧍</div>
+
+<div id="level">Nivel: 1</div>
+
+<div class="timer">
+<div id="timerBar"></div>
+</div>
+
+<h2 id="question"></h2>
+
+<div id="answers"></div>
+
+<div id="message"></div>
+
+<h2 id="score">Puntos: 0</h2>
+
+</div>
+
+<script>
+
+const questions = [
+
+    {
+        question:"¿Es seguro compartir tu contraseña con amigos?",
+        answers:["Sí","No"],
+        correct:1
+    },
+
+    {
+        question:"¿La inteligencia artificial puede detectar fraudes online?",
+        answers:["Sí","No"],
+        correct:0
+    },
+
+    {
+        question:"¿Debes aceptar todas las cookies sin leer?",
+        answers:["Sí","No"],
+        correct:1
+    },
+
+    {
+        question:"¿Europa protege los datos personales con leyes digitales?",
+        answers:["Sí","No"],
+        correct:0
+    },
+
+    {
+        question:"¿Es buena idea usar la misma contraseña en todo?",
+        answers:["Sí","No"],
+        correct:1
+    }
+
+];
+
+let currentQuestion = 0;
+let score = 0;
+let lives = 3;
+let level = 1;
+
+let timeLeft = 10;
+let timer;
+
+function updateLives(){
+
+    let hearts = "";
+
+    for(let i=0;i<lives;i++){
+        hearts += "❤️";
+    }
+
+    for(let i=lives;i<3;i++){
+        hearts += "🖤";
+    }
+
+    document.getElementById("lives").innerText = hearts;
+
+}
+
+function updateCharacter(){
+
+    document.getElementById("level").innerText =
+    "Nivel: " + level;
+
+    const character =
+    document.getElementById("character");
+
+    character.style.fontSize =
+    (40 + level * 10) + "px";
+
+    if(level <= 2){
+        character.innerText = "🧍";
+    }
+    else if(level <= 4){
+        character.innerText = "🧑";
+    }
+    else{
+        character.innerText = "🤖";
+    }
+
+}
+
+function startTimer(){
+
+    timeLeft = 10;
+
+    const timerBar =
+    document.getElementById("timerBar");
+
+    timerBar.style.width = "100%";
+
+    clearInterval(timer);
+
+    timer = setInterval(() => {
+
+        timeLeft--;
+
+        timerBar.style.width =
+        (timeLeft * 10) + "%";
+
+        if(timeLeft <= 0){
+
+            clearInterval(timer);
+
+            lives--;
+
+            updateLives();
+
+            document.getElementById("message").innerText =
+            "⏰ Tiempo agotado";
+
+            currentQuestion++;
+
+            if(lives <= 0){
+
+                gameOver();
+
+            }
+            else if(currentQuestion < questions.length){
+
+                loadQuestion();
+
+            }
+            else{
+
+                showResult();
+
+            }
+
+        }
+
+    },1000);
+
+}
+
+function loadQuestion(){
+
+    startTimer();
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("question").innerText =
+    q.question;
+
+    const answersDiv =
+    document.getElementById("answers");
+
+    answersDiv.innerHTML = "";
+
+    document.getElementById("message").innerText = "";
+
+    q.answers.forEach((answer,index) => {
+
+        const button =
+        document.createElement("button");
+
+        button.innerText = answer;
+
+        button.onclick = () => {
+
+            clearInterval(timer);
+
+            if(index === q.correct){
+
+                score++;
+                level++;
+
+                updateCharacter();
+
+                document.getElementById("message").innerText =
+                "✅ Correcto";
+
+            }
+            else{
+
+                lives--;
+
+                updateLives();
+
+                document.getElementById("message").innerText =
+                "❌ Incorrecto";
+
+            }
+
+            document.getElementById("score").innerText =
+            "Puntos: " + score;
+
+            if(lives <= 0){
+
+                gameOver();
+
+                return;
+
+            }
+
+            currentQuestion++;
+
+            if(currentQuestion < questions.length){
+
+                setTimeout(loadQuestion,1000);
+
+            }
+            else{
+
+                showResult();
+
+            }
+
+        };
+
+        answersDiv.appendChild(button);
+
+    });
+
+}
+
+function showResult(){
+
+    document.querySelector(".container").innerHTML =
+
+    "<h1>🎉 Juego terminado</h1>" +
+
+    "<h2>Puntuación: " + score + "/" + questions.length + "</h2>" +
+
+    "<h2>Nivel alcanzado: " + level + "</h2>";
+
+}
+
+function gameOver(){
+
+    document.querySelector(".container").innerHTML =
+
+    "<h1>💀 GAME OVER</h1>" +
+
+    "<h2>Te has quedado sin vidas</h2>" +
+
+    "<h2>Puntos: " + score + "</h2>";
+
+}
+
+updateLives();
+updateCharacter();
+loadQuestion();
+
+</script>
+
+</body>
+</html>
+}
+}
+            }
+            }
+            }
+            }
+            }
+        }
+    })
+}
+            }
+            }
+            }
+        }
+    })
+}
+    }
+    }
+    }
+}
+    }
+    }
+}
+    }
+    }
+    }
+    }
+    }
+]
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
+}
